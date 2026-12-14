@@ -90,4 +90,5 @@ def healthz() -> dict:
 
 @app.api_route("/", methods=["GET", "HEAD"])
 def index() -> FileResponse:
-    return FileResponse(STATIC_DIR / "index.html")
+    # no-cache: browsers check with the server on every visit, so a new release shows at once.
+    return FileResponse(STATIC_DIR / "index.html", headers={"Cache-Control": "no-cache"})
