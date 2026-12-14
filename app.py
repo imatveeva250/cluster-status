@@ -39,7 +39,7 @@ log = logging.getLogger("cluster-status")
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 _lock = threading.Lock()
-_cache = {"status": None, "fetched_at": 0.0}
+_cache = {"status": None, "error": None, "fetched_at": 0.0}
 
 
 def query(promql: str) -> float:
@@ -54,8 +54,13 @@ def query(promql: str) -> float:
 def get_status() -> dict:
     with _lock:
         now = time.time()
-        if _cache["status"] is not None and now - _cache["fetched_at"] < CACHE_TTL:
+        if now - _cache["fetched_at"] < CACHE_TTL:
+            # A failure is cached too: while Prometheus is down, requests fail at once
+            # instead of each one waiting for its own timeout.
+            if _cache["error"]:
+                raise RuntimeError(_cache["error"])
             return _cache["status"]
+        _cache["fetched_at"] = now
         metrics = {}
         for name, promql in QUERIES.items():
             try:
@@ -64,13 +69,14 @@ def get_status() -> dict:
                 if name in OPTIONAL:
                     log.info("optional query %s: %s", name, exc)
                     continue
-                raise RuntimeError(f"{name}: {exc}") from exc
+                _cache["error"] = f"{name}: {exc}"
+                raise RuntimeError(_cache["error"]) from exc
         status = {
             "metrics": metrics,
             "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now)),
         }
         _cache["status"] = status
-        _cache["fetched_at"] = now
+        _cache["error"] = None
         return status
 
 @app.get("/api/status")
