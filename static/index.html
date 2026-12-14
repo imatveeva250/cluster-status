@@ -7,13 +7,13 @@
 <style>
   :root {
     color-scheme: dark;
-    --bg: #0b1533;
-    --bg-deep: #071026;
-    --zone: #241a4d;
-    --text: #dbe7ff;
-    --muted: #8ea3cc;
-    --blue: #7dd3fc;
-    --purple: #a78bfa;
+    --bg: #121413;
+    --bg-deep: #1c1f1d;
+    --zone: #47391a;
+    --text: #e4e7e4;
+    --muted: #9aa19c;
+    --accent: #5fd38d;
+    --warn: #e0a43a;
   }
   * { box-sizing: border-box; }
   body {
@@ -35,19 +35,9 @@
   }
   h1 {
     font-size: clamp(2.25rem, 8vw, 3.75rem);
-    font-weight: 700;
+    font-weight: 500;
     line-height: 1;
     margin: 0;
-  }
-  h1::after {
-    content: "";
-    display: inline-block;
-    width: 0.55em;
-    height: 0.85em;
-    margin-left: 0.12em;
-    vertical-align: -0.05em;
-    background: var(--blue);
-    animation: blink 1.1s steps(1) infinite;
   }
   .intro { color: var(--muted); margin: 1rem 0 0; max-width: 30rem; }
   #board { width: 176px; height: 112px; image-rendering: pixelated; }
@@ -62,28 +52,28 @@
     grid-template-columns: 7rem 1fr 6rem;
     align-items: center;
     gap: 1rem;
-    padding: 0.8rem 0;
+    padding: 0.75rem 0;
   }
   .label { color: var(--muted); }
-  .value { text-align: right; font-size: 1.25rem; font-weight: 700; }
-  .value.down { color: var(--purple); }
+  .value { text-align: right; font-size: 1.25rem; font-weight: 500; }
+  .value.down { color: var(--warn); }
   .reading.count .value { grid-column: 2 / 4; }
-  .bar { display: flex; gap: 3px; height: 0.7rem; }
+  .bar { display: flex; gap: 3px; height: 0.75rem; }
   .bar span { flex: 1; background: var(--bg-deep); }
   .bar span.zone { background: var(--zone); }
-  .bar span.on { background: var(--blue); }
-  .bar span.on.zone { background: var(--purple); }
+  .bar span.on { background: var(--accent); }
+  .bar span.on.zone { background: var(--warn); }
   .note { color: var(--muted); font-size: 0.875rem; margin: 1.5rem 0 0; max-width: 34rem; }
   footer { margin-top: 3rem; color: var(--muted); font-size: 0.875rem; }
   footer p { margin: 0.25rem 0; }
-  a { color: var(--purple); text-underline-offset: 0.2em; }
-  a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+  a { color: var(--text); text-underline-offset: 0.2em; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   @media (max-width: 30rem) {
     .reading { grid-template-columns: 5.5rem 1fr 4.75rem; gap: 0.75rem; }
     .value { font-size: 1.05rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    h1::after, #led-activity { animation: none; }
+    #led-activity { animation: none; }
   }
 </style>
 </head>
@@ -128,7 +118,7 @@
     </li>
   </ul>
 
-  <p class="note">Purple segments mark the zone where the node is under pressure. The activity light on the board blinks faster as the CPU gets busier.</p>
+  <p class="note">Amber segments mark the zone where the node is under pressure. The activity light on the board blinks faster as the CPU gets busier.</p>
 
   <footer>
     <p id="updated">Waiting for the first reading.</p>
@@ -156,8 +146,8 @@
     "bbbbbpppbbbbbpppbbbbbb",
   ];
   const PIXEL_COLORS = {
-    b: "#2e2363", h: "#7dd3fc", c: "#0b1533", p: "#c7d2fe",
-    o: "#0b1533", P: "#a78bfa", A: "#7dd3fc",
+    b: "#1f6b3a", h: "#c8ccc8", c: "#161816", p: "#9ea3a0",
+    o: "#121413", P: "#e0453a", A: "#5fd38d",
   };
 
   const SEGMENTS = 20;
